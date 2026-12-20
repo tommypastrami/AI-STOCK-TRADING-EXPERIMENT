@@ -1,0 +1,112 @@
+{
+  "computed_on": "2026-12-20",
+  "weights": {
+    "PANW": 0.176,
+    "AVGO": 0.127,
+    "CRWD": 0.106,
+    "GOOGL": 0.0591,
+    "AMZN": 0.0591,
+    "AAPL": 0.0591,
+    "MSFT": 0.0591,
+    "NVDA": 0.0591,
+    "INTC": 0.0591,
+    "UBER": 0.0591,
+    "BE": 0.0591,
+    "VST": 0.0591,
+    "TEM": 0.0591
+  },
+  "sell_now": [],
+  "holdings": [
+    {
+      "symbol": "PANW",
+      "weight": 0.176,
+      "score": 0,
+      "thesis": "Named with this weight on Autopilot's Pelosi Tracker+ page, holdings as of 2026-12-19.",
+      "wrong_if": "Autopilot's page no longer lists it."
+    },
+    {
+      "symbol": "AVGO",
+      "weight": 0.127,
+      "score": 0,
+      "thesis": "Named with this weight on Autopilot's Pelosi Tracker+ page, holdings as of 2026-12-19.",
+      "wrong_if": "Autopilot's page no longer lists it."
+    },
+    {
+      "symbol": "CRWD",
+      "weight": 0.106,
+      "score": 0,
+      "thesis": "Named with this weight on Autopilot's Pelosi Tracker+ page, holdings as of 2026-12-19.",
+      "wrong_if": "Autopilot's page no longer lists it."
+    },
+    {
+      "symbol": "GOOGL",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    },
+    {
+      "symbol": "AMZN",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    },
+    {
+      "symbol": "AAPL",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    },
+    {
+      "symbol": "MSFT",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    },
+    {
+      "symbol": "NVDA",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    },
+    {
+      "symbol": "INTC",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    },
+    {
+      "symbol": "UBER",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    },
+    {
+      "symbol": "BE",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    },
+    {
+      "symbol": "VST",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    },
+    {
+      "symbol": "TEM",
+      "weight": 0.0591,
+      "score": 0,
+      "thesis": "Listed in Autopilot's article 'How to track Congress stock trades', holdings as of 2026-10-13. Equal share of the 59.1% the page gives to its 10 unnamed holdings.",
+      "wrong_if": "Autopilot's newest full list no longer has it."
+    }
+  ]
+}
