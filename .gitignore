@@ -1,0 +1,5 @@
+state/
+data_pack/
+__pycache__/
+*.pyc
+.env

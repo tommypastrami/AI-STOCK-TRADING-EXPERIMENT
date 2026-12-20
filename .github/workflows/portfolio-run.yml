@@ -1,0 +1,58 @@
+name: Portfolio run
+
+on:
+  schedule:
+    - cron: "5 16 * * 2"   # Tuesdays 16:05 UTC: 11:05 am Eastern in winter, 12:05 pm in summer
+  workflow_dispatch:
+    inputs:
+      execute:
+        description: "Trade and save the ledger (unticked = dry run)"
+        type: boolean
+        default: false
+      deposit:
+        description: "Paper testing only: dollars to treat as a new deposit"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: portfolio-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run the bot
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          TRADING_MODE: ${{ vars.TRADING_MODE }}
+          EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
+          DEPOSIT: ${{ inputs.deposit || '0' }}
+        run: |
+          case "$DEPOSIT" in ''|*[!0-9.]*) echo "deposit must be a number"; exit 1;; esac
+          args=""
+          if [ "$EXECUTE" = "true" ]; then args="$args --execute"; fi
+          if [ "$TRADING_MODE" = "live" ]; then
+            export ALPACA_LIVE_CONFIRM=yes
+            args="$args --live"
+          elif [ "$DEPOSIT" != "0" ]; then
+            args="$args --deposit $DEPOSIT"
+          fi
+          python portfolio_bot.py $args
+      - name: Save the ledger and the performance table
+        run: |
+          git config user.name "portfolio-bot"
+          git config user.email "portfolio-bot@users.noreply.github.com"
+          for f in ledger.json performance README.md; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
+          git diff --cached --quiet || (git commit -m "Run of $(date -u +%F)" && git push)
