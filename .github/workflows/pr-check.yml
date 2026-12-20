@@ -1,0 +1,29 @@
+name: Pull request check
+
+# Fails when a pull request touches anything outside targets/ and research/.
+# A red mark means the request changes code or settings: read every line before merging.
+# This workflow has no access to secrets.
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with:
+          fetch-depth: 0
+      - name: List files changed outside targets/ and research/
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          outside=$(git diff --name-only "origin/$BASE_REF...HEAD" | grep -vE '^(targets|research)/' || true)
+          if [ -n "$outside" ]; then
+            echo "This pull request changes files the bot runs or reads as settings:"
+            echo "$outside"
+            exit 1
+          fi
+          echo "Only targets/ and research/ changed."

@@ -16,6 +16,8 @@ How the money is kept apart
   * Dividends go to the sleeves that hold the paying stock and are reinvested.
   * A sleeve's NAV starts at 100 and moves only with its investments, never with
     deposits, so NAV change is the sleeve's performance.
+  * Sales are kept to a minimum: a holding is sold only when it leaves the sleeve's
+    targets. New money, not selling, pulls a sleeve back toward its target weights.
 
 Where the targets come from
   pelosi           House Clerk filings. OUR rule: purchases minus sales over 3 years
@@ -65,7 +67,7 @@ FILE_STRATEGIES = {"grok_style": 45, "claude_style": 45, "ww3": 45, "inverse_cra
 
 MIN_TRADE_USD = 1.00       # Alpaca rejects buy orders under $1
 MIN_SELL_USD = 0.25        # sells have no minimum at Alpaca; this only avoids dust orders
-DRIFT_BAND = 0.10          # rebalance a sleeve when a holding is 10% off its target
+MIN_PRICE_USD = 5.00       # the bot refuses to buy stocks under $5 or traded over the counter
 
 PELOSI_LOOKBACK_YEARS = 3
 PELOSI_TOP_N = 10
@@ -239,7 +241,7 @@ def gather_targets():
 # ------------------------------------------------------------------ ledger
 
 def new_ledger():
-    blank = {"units": 0.0, "contributed": 0.0, "cash": 0.0, "positions": {}, "targets": None}
+    blank = {"units": 0.0, "contributed": 0.0, "cash": 0.0, "positions": {}}
     return {"sleeves": {name: copy.deepcopy(blank) for name in SHARES},
             "cursors": {}, "total_units": 0.0, "total_contributed": 0.0}
 
@@ -310,23 +312,28 @@ def reconcile_positions(ledger, real_qty):
 def sleeve_deltas(sleeve, weights, prices):
     """Dollar change per symbol for one sleeve (+ buy, - sell).
 
-    A full rebalance happens when the targets changed, a holding drifted past the
-    band, or cash is negative. Otherwise spare cash tops up the underweight holdings.
+    Built to sell as little as possible, because a sale of a winner is a taxable gain:
+      * A holding is sold only when it has left the sleeve's targets, and then in full.
+      * A holding that stays is never trimmed, however far it has run.
+      * Cash (deposits, dividends, sale proceeds) goes to the holdings furthest below
+        their target weight, so new money does the rebalancing.
+      * Negative cash (a withdrawal) is covered by selling every holding in proportion.
     """
     if not weights:
         return {}
     value = sleeve_value(sleeve, prices)
     held = {s: q * prices[s] for s, q in sleeve["positions"].items()}
-    deltas = {s: weights.get(s, 0) * value - held.get(s, 0) for s in set(weights) | set(held)}
-    drifted = any(weights.get(s, 0) == 0 or abs(deltas[s]) > DRIFT_BAND * weights[s] * value
-                  for s in held)
-    if sleeve.get("targets") != weights or drifted or sleeve["cash"] < -0.01 * max(value, 1):
-        return {s: d for s, d in deltas.items() if abs(d) >= 0.01}
-    wanted = sum(d for d in deltas.values() if d > 0)
-    if sleeve["cash"] < 0.01 or wanted <= 0:
-        return {}
-    scale = min(1.0, sleeve["cash"] / wanted)
-    return {s: d * scale for s, d in deltas.items() if d * scale >= 0.01}
+    deltas = {s: -v for s, v in held.items() if weights.get(s, 0) == 0}
+    kept = {s: v for s, v in held.items() if weights.get(s, 0) > 0}
+    if sleeve["cash"] < -0.01 * max(value, 1) and not deltas and kept:
+        for symbol, dollars in kept.items():
+            deltas[symbol] = sleeve["cash"] * dollars / sum(kept.values())
+    short = {s: weights[s] * value - held.get(s, 0) for s in weights}
+    short = {s: d for s, d in short.items() if d > 0}
+    if sleeve["cash"] >= 0.01 and short:
+        scale = min(1.0, sleeve["cash"] / sum(short.values()))
+        deltas.update({s: d * scale for s, d in short.items()})
+    return {s: d for s, d in deltas.items() if abs(d) >= 0.01}
 
 
 # ------------------------------------------------------------------ trading
@@ -424,9 +431,6 @@ def trade_round(ledger, targets, prices, broker):
         result = trade_symbol(ledger, symbol, wants[symbol], prices[symbol], broker, scale)
         if result:
             done.append((symbol,) + result)
-    for name, sleeve in ledger["sleeves"].items():
-        if name in targets:
-            sleeve["targets"] = targets[name]
     return done
 
 
@@ -508,6 +512,9 @@ class AlpacaBroker:
             asset = self.client.get_asset(symbol)
             if not asset.tradable:
                 print(f"  {symbol}: not tradable on Alpaca, skipped")
+                return 0.0, 0.0
+            if "OTC" in str(asset.exchange).upper() or price < MIN_PRICE_USD:
+                print(f"  {symbol}: over-the-counter or under ${MIN_PRICE_USD:.0f}; the bot does not buy these")
                 return 0.0, 0.0
             request = dict(symbol=symbol, side=OrderSide.BUY, time_in_force=TimeInForce.DAY)
             if asset.fractionable:

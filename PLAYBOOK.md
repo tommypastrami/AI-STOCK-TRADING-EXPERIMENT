@@ -52,6 +52,22 @@ Say so at the top of every run summary.
 9. If a step fails or the data looks wrong, leave the old file in place and say why.
    Never guess a number.
 
+## Turnover (grok_style, claude_style, ww3)
+
+A sale of a winner is taxed, and a gain on shares held a year or less is taxed as
+ordinary income. The bot sells a holding only when it leaves the targets, so the
+targets decide the turnover. Keep it low:
+
+- Read the sleeve's current `targets/<name>.json` first.
+- A current holding stays while it is still among the 30 best scores (ww3: the 20
+  best). It leaves only if it falls out of that group or its `wrong_if` came true.
+- New names fill only the slots that opened.
+- Target weights are still yours to set, but the bot never trims a holding that
+  stays. It steers new money toward whatever is furthest below target.
+- Report the turnover in the summary: names dropped, names added.
+
+This is our rule. The Grok white paper re-picks all 15 every month.
+
 ## grok_style (monthly)
 
 1. `python research_data.py table sp500` and read `data_pack/sp500_table.csv`.
