@@ -1,0 +1,128 @@
+{
+  "computed_on": "2026-12-20",
+  "weights": {
+    "AVGO": 0.09,
+    "LLY": 0.09,
+    "V": 0.09,
+    "META": 0.07,
+    "SCHW": 0.07,
+    "MCK": 0.07,
+    "ABBV": 0.06,
+    "ADI": 0.06,
+    "NTAP": 0.06,
+    "CVX": 0.06,
+    "ICE": 0.06,
+    "REGN": 0.06,
+    "KEYS": 0.06,
+    "NUE": 0.05,
+    "CPAY": 0.05
+  },
+  "sell_now": [],
+  "holdings": [
+    {
+      "symbol": "AVGO",
+      "weight": 0.09,
+      "score": 84,
+      "thesis": "97% revenue growth, a 52% operating margin and $33B of free cash flow at 13 times forward earnings, after a 28% fall from the high.",
+      "wrong_if": "Revenue growth in the data pack is below 40%, or the price is below $295."
+    },
+    {
+      "symbol": "LLY",
+      "weight": 0.09,
+      "score": 80,
+      "thesis": "39% revenue growth with a 51% operating margin; drug demand does not depend on the Fed.",
+      "wrong_if": "Revenue growth is below 20%, or operating margin is below 40%."
+    },
+    {
+      "symbol": "V",
+      "weight": 0.09,
+      "score": 80,
+      "thesis": "A 66% operating margin, 13% growth and an earnings beat; fees are a share of spending, so inflation lifts them.",
+      "wrong_if": "Revenue growth is below 8%, or operating margin is below 60%."
+    },
+    {
+      "symbol": "META",
+      "weight": 0.07,
+      "score": 78,
+      "thesis": "26% revenue growth and a 38% operating margin at 20 times forward earnings.",
+      "wrong_if": "Revenue growth is below 15%, or free cash flow is negative."
+    },
+    {
+      "symbol": "SCHW",
+      "weight": 0.07,
+      "score": 74,
+      "thesis": "12 times forward earnings with 17% revenue growth; each Fed hike raises income on client cash.",
+      "wrong_if": "Revenue growth is below 8%, or the price is below $80."
+    },
+    {
+      "symbol": "MCK",
+      "weight": 0.07,
+      "score": 70,
+      "thesis": "Drug distribution volume holds up in a slowdown; $7.4B of free cash flow at 20 times forward earnings.",
+      "wrong_if": "Revenue growth is below 3%, or earnings growth is negative."
+    },
+    {
+      "symbol": "ABBV",
+      "weight": 0.06,
+      "score": 72,
+      "thesis": "$17.7B of free cash flow at 18 times forward earnings, plus a positive Phase 3 result for Rinvoq.",
+      "wrong_if": "Revenue growth is below 5%, or free cash flow is below $12B."
+    },
+    {
+      "symbol": "ADI",
+      "weight": 0.06,
+      "score": 78,
+      "thesis": "42% revenue growth and a 39% operating margin at 19 times forward earnings; industrial chips, not AI accelerators.",
+      "wrong_if": "Revenue growth is below 20%, or operating margin is below 30%."
+    },
+    {
+      "symbol": "NTAP",
+      "weight": 0.06,
+      "score": 78,
+      "thesis": "35% revenue growth at 16 times forward earnings; management raised its fiscal 2027 revenue view by $950M.",
+      "wrong_if": "Revenue growth is below 15%, or a headline reports a guidance cut."
+    },
+    {
+      "symbol": "CVX",
+      "weight": 0.06,
+      "score": 72,
+      "thesis": "$26B of free cash flow at 12 times forward earnings; a hedge against oil supply shocks.",
+      "wrong_if": "Free cash flow is below $15B, or the price is below $170."
+    },
+    {
+      "symbol": "ICE",
+      "weight": 0.06,
+      "score": 72,
+      "thesis": "A 53% operating margin and a record quarter; trading volume rises when rates are volatile.",
+      "wrong_if": "Revenue growth is below 8%, or total debt is above $32B."
+    },
+    {
+      "symbol": "REGN",
+      "weight": 0.06,
+      "score": 74,
+      "thesis": "36% revenue growth at 14 times forward earnings with only $3B of debt.",
+      "wrong_if": "Revenue growth is below 15%, or forward P/E is above 22."
+    },
+    {
+      "symbol": "KEYS",
+      "weight": 0.06,
+      "score": 76,
+      "thesis": "Record sales, 40% revenue growth and 112% earnings growth at 19 times forward earnings.",
+      "wrong_if": "Revenue growth is below 15%, or the price is below $290."
+    },
+    {
+      "symbol": "NUE",
+      "weight": 0.05,
+      "score": 72,
+      "thesis": "11 times forward earnings; management guides fourth-quarter earnings to more than quadruple.",
+      "wrong_if": "Earnings growth is negative, or revenue growth is below 10%."
+    },
+    {
+      "symbol": "CPAY",
+      "weight": 0.05,
+      "score": 75,
+      "thesis": "A 50% operating margin and 36% earnings growth at 15 times forward earnings.",
+      "wrong_if": "Revenue growth is below 10%, or total debt is above $14B."
+    }
+  ]
+}
