@@ -29,6 +29,7 @@ Say so at the top of every run summary.
    {
      "computed_on": "2026-12-20",
      "weights": {"NVDA": 0.08, "SPY": 0.10},
+     "sell_now": [],
      "holdings": [
        {"symbol": "NVDA", "weight": 0.08, "score": 84,
         "thesis": "one or two sentences", "wrong_if": "a specific, checkable condition"}
@@ -37,6 +38,7 @@ Say so at the top of every run summary.
    ```
 
    Weights sum to 1. Symbols are US-listed tickers in Alpaca's format (`BRK.B`).
+   `sell_now` is normally empty; see *Turnover*.
 5. Review: read `performance/history.csv` and report each sleeve's NAV change since the
    last research run. Check last month's `wrong_if` conditions against the new data.
 6. Deliver by pull request only. Create a branch `research/YYYY-MM`, commit the changed
@@ -52,21 +54,40 @@ Say so at the top of every run summary.
 9. If a step fails or the data looks wrong, leave the old file in place and say why.
    Never guess a number.
 
-## Turnover (grok_style, claude_style, ww3)
+## Turnover (grok_style, claude_style, ww3, inverse_cramer)
 
-A sale of a winner is taxed, and a gain on shares held a year or less is taxed as
-ordinary income. The bot sells a holding only when it leaves the targets, so the
-targets decide the turnover. Keep it low:
+A gain on shares held a year or less is taxed as ordinary income. The bot therefore
+treats a holding that leaves the targets this way (`SELL_POLICY` in `portfolio_bot.py`):
+it is sold at once if that realizes a loss, and if it is in profit it is kept until
+the shares are more than a year old. A holding that stays a target is never trimmed.
+
+So the targets decide what gets sold, and when. Keep turnover low:
 
 - Read the sleeve's current `targets/<name>.json` first.
 - A current holding stays while it is still among the 30 best scores (ww3: the 20
-  best). It leaves only if it falls out of that group or its `wrong_if` came true.
+  best; inverse_cramer: still on the 90-day bearish list). It leaves only if it falls
+  out of that group.
 - New names fill only the slots that opened.
-- Target weights are still yours to set, but the bot never trims a holding that
-  stays. It steers new money toward whatever is furthest below target.
-- Report the turnover in the summary: names dropped, names added.
+- Do not drop a name and add it back within 30 days. A loss taken that way cannot be
+  used (wash sale rule).
+- `sell_now` forces an immediate sale of a short-term winner. Use it only when
+  (a) a claude_style holding's `wrong_if` condition has come true, or (b) the company
+  is being acquired, delisted or is in bankruptcy. Give the reason in the summary.
+- Report the turnover in the summary: names dropped, names added, names in `sell_now`.
 
-This is our rule. The Grok white paper re-picks all 15 every month.
+These are our rules. The Grok white paper re-picks all 15 every month and ignores taxes.
+
+### Checking whether the wait is worth it
+
+`ledger.json` records, per sleeve, each holding that was dropped but is still held:
+`"dropped": {"XYZ": ["date dropped", price then]}`. Every run:
+
+- For each such holding, report its price change since it was dropped next to the
+  change in its sleeve's NAV over the same dates (from `performance/history.csv`).
+- Append the figures to `research/dropped-holdings.md`.
+- Once six months of figures exist, say plainly whether the waiting holdings have
+  lagged their sleeves by more than the tax a sale would have cost, and only then
+  propose a change to `SELL_POLICY`.
 
 ## grok_style (monthly)
 
@@ -95,7 +116,7 @@ Uses the same table, shortlist and reports as grok_style when both run together.
    reports. Reject any holding whose thesis the data pack does not support. One
    revision is allowed. If the second draft fails, keep last month's file.
 3. Review last month's `wrong_if` conditions. A holding whose condition came true is
-   removed.
+   removed and listed in `sell_now`.
 
 ## ww3 (monthly)
 

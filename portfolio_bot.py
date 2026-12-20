@@ -16,8 +16,10 @@ How the money is kept apart
   * Dividends go to the sleeves that hold the paying stock and are reinvested.
   * A sleeve's NAV starts at 100 and moves only with its investments, never with
     deposits, so NAV change is the sleeve's performance.
-  * Sales are kept to a minimum: a holding is sold only when it leaves the sleeve's
-    targets. New money, not selling, pulls a sleeve back toward its target weights.
+  * Sales are kept to a minimum. A holding is sold only after it leaves its sleeve's
+    targets, and under the default "tax_aware" policy a winner then waits until the
+    shares are more than a year old. See SELL_POLICY. New money, not selling, pulls
+    a sleeve back toward its target weights.
 
 Where the targets come from
   pelosi           House Clerk filings. OUR rule: purchases minus sales over 3 years
@@ -64,6 +66,25 @@ DIVERSIFICATION_TICKERS = ["VOO", "IVV", "BRK.B", "QQQ", "SCHG", "VUG", "IBIT"]
 
 # Sleeves read from targets/<name>.json, and the age (days) at which to warn.
 FILE_STRATEGIES = {"grok_style": 45, "claude_style": 45, "ww3": 45, "inverse_cramer": 120}
+
+# What happens to a holding once it has left its sleeve's targets.
+#   "never"      keep it. The bot only stops buying it; the owner sells by hand.
+#   "tax_aware"  sell at once if that realizes a loss. If it is in profit, wait until
+#                the shares have been held more than a year, so the gain is long-term.
+#   "always"     sell at once.
+# A targets file can also list symbols under "sell_now" to override "tax_aware".
+SELL_POLICY = {
+    "pelosi": "tax_aware",
+    "grok_style": "tax_aware",
+    "claude_style": "tax_aware",
+    "ww3": "tax_aware",
+    "diversification": "never",
+    "inverse_cramer": "tax_aware",
+}
+
+# A withdrawal is taken from every sleeve by SHARES. Name one sleeve here to take
+# withdrawals from that sleeve alone (for example after selling its holdings by hand).
+WITHDRAW_FROM = None
 
 MIN_TRADE_USD = 1.00       # Alpaca rejects buy orders under $1
 MIN_SELL_USD = 0.25        # sells have no minimum at Alpaca; this only avoids dust orders
@@ -112,7 +133,8 @@ def load_targets_file(name):
     age = (today() - dt.date.fromisoformat(data["computed_on"])).days
     if age > FILE_STRATEGIES[name]:
         print(f"    WARNING: targets/{name}.json is {age} days old")
-    return normalize(weights), data["computed_on"]
+    urgent = {str(x).upper() for x in data.get("sell_now", [])}
+    return normalize(weights), data["computed_on"], urgent
 
 
 CLERK = "https://disclosures-clerk.house.gov/public_disc"
@@ -217,8 +239,11 @@ def pelosi_trades():
 
 
 def gather_targets():
-    """Returns {sleeve: weights}. A sleeve with no targets keeps what it has."""
-    targets = {}
+    """Returns ({sleeve: weights}, {sleeve: symbols to sell at once}).
+
+    A sleeve with no targets keeps what it has.
+    """
+    targets, urgent = {}, {}
     for name in SHARES:
         try:
             if name == "pelosi":
@@ -227,7 +252,7 @@ def gather_targets():
                 weights = {t: 1 / len(DIVERSIFICATION_TICKERS) for t in DIVERSIFICATION_TICKERS}
                 note = "equal weight"
             else:
-                weights, computed_on = load_targets_file(name)
+                weights, computed_on, urgent[name] = load_targets_file(name)
                 note = f"research run of {computed_on}"
             if not weights:
                 raise RuntimeError("no holdings produced")
@@ -235,14 +260,14 @@ def gather_targets():
             print(f"[{name}] {len(weights)} holdings, {note}")
         except Exception as err:
             print(f"[{name}] no targets ({type(err).__name__}: {err}); the sleeve is left as it is")
-    return targets
+    return targets, urgent
 
 
 # ------------------------------------------------------------------ ledger
 
 def new_ledger():
-    blank = {"units": 0.0, "contributed": 0.0, "cash": 0.0, "positions": {}}
-    return {"sleeves": {name: copy.deepcopy(blank) for name in SHARES},
+    blank = {"units": 0.0, "contributed": 0.0, "cash": 0.0, "positions": {}, "dropped": {}}
+    return {"sleeves": {name: copy.deepcopy(blank) for name in SHARES}, "lots": {},
             "cursors": {}, "total_units": 0.0, "total_contributed": 0.0}
 
 
@@ -250,6 +275,8 @@ def load_ledger():
     ledger = json.loads(LEDGER_PATH.read_text()) if LEDGER_PATH.exists() else new_ledger()
     for name in SHARES:                     # a sleeve added to SHARES later starts empty
         ledger["sleeves"].setdefault(name, copy.deepcopy(new_ledger()["sleeves"][name]))
+        ledger["sleeves"][name].setdefault("dropped", {})
+    ledger.setdefault("lots", {})
     return ledger
 
 
@@ -267,8 +294,9 @@ def contribute(ledger, amount, prices):
     total_nav = total_value / ledger["total_units"] if ledger["total_units"] > 1e-9 else 100.0
     ledger["total_units"] += amount / total_nav
     ledger["total_contributed"] += amount
-    for name, share in SHARES.items():
-        sleeve, part = ledger["sleeves"][name], amount * share / sum(SHARES.values())
+    shares = {WITHDRAW_FROM: 1} if (amount < 0 and WITHDRAW_FROM in SHARES) else SHARES
+    for name, share in shares.items():
+        sleeve, part = ledger["sleeves"][name], amount * share / sum(shares.values())
         sleeve["units"] += part / nav(sleeve, prices)       # units bought at today's NAV
         sleeve["cash"] += part
         sleeve["contributed"] += part
@@ -286,94 +314,168 @@ def spread_cash(ledger, amount, prices, symbol=None):
         sleeves[name]["cash"] += amount * weight / sum(basis.values())
 
 
-def reconcile_positions(ledger, real_qty):
-    """Make sleeve quantities add up to what the account really holds."""
+def lot_add(ledger, symbol, qty, price):
+    if qty > 0:
+        ledger["lots"].setdefault(symbol, []).append([str(today()), qty, price])
+
+
+def lot_remove(ledger, symbol, qty):
+    """Take shares out oldest first, the way the broker does (FIFO)."""
+    lots = ledger["lots"].get(symbol, [])
+    while qty > 1e-12 and lots:
+        take = min(qty, lots[0][1])
+        lots[0][1] -= take
+        qty -= take
+        if lots[0][1] <= 1e-12:
+            lots.pop(0)
+    if not lots:
+        ledger["lots"].pop(symbol, None)
+
+
+def is_long_term(bought_on):
+    """True once shares bought on that date have been held more than one year."""
+    bought = dt.date.fromisoformat(bought_on)
+    try:
+        anniversary = bought.replace(year=bought.year + 1)
+    except ValueError:                      # bought on 29 February
+        anniversary = dt.date(bought.year + 1, 3, 1)
+    return today() > anniversary
+
+
+def tax_free_qty(ledger, symbol, price):
+    """Shares that can be sold now without a short-term gain.
+
+    The broker always sells the oldest shares first, so count lots from the oldest
+    and stop at the first one that is both in profit and a year old or less.
+    """
+    total = 0.0
+    for bought_on, qty, cost in ledger["lots"].get(symbol, []):
+        if price > cost and not is_long_term(bought_on):
+            break
+        total += qty
+    return total
+
+
+def reconcile_positions(ledger, real_qty, prices, spare_cash=None):
+    """Make the ledger add up to what the account really holds.
+
+    Fewer shares than the ledger says, with matching unexplained cash (or on a paper
+    account, where cash is not tracked): someone sold by hand, so the sleeves that
+    held the shares get the proceeds. Otherwise it is a split or similar, and only
+    the share counts change.
+    """
     held = {}
     for sleeve in ledger["sleeves"].values():
         for symbol, qty in sleeve["positions"].items():
             held[symbol] = held.get(symbol, 0) + qty
     for symbol in sorted(set(held) | set(real_qty)):
         book, real = held.get(symbol, 0), real_qty.get(symbol, 0)
-        if abs(book - real) <= 1e-6 * max(real, 1e-3):
-            continue
+        if abs(book - real) > 1e-6 * max(real, 1e-3):
+            if book <= 0:
+                print(f"  NOTE: {symbol} is in the account but in no sleeve; the bot leaves it alone")
+                continue
+            proceeds = max(book - real, 0) * prices.get(symbol, 0)
+            by_hand = real < book and (spare_cash is None or spare_cash >= 0.5 * proceeds)
+            print(f"  NOTE: ledger had {book:.6f} {symbol}, account has {real:.6f}"
+                  + ("; treated as sold by hand" if by_hand else "; share counts adjusted"))
+            for sleeve in ledger["sleeves"].values():
+                if symbol in sleeve["positions"]:
+                    qty = sleeve["positions"][symbol]
+                    if by_hand:
+                        sleeve["cash"] += (qty - qty * real / book) * prices.get(symbol, 0)
+                    sleeve["positions"][symbol] = qty * real / book
+                    if sleeve["positions"][symbol] <= 1e-9:
+                        del sleeve["positions"][symbol]
+            if by_hand and spare_cash is not None:
+                spare_cash -= proceeds
+        tracked = sum(q for _, q, _ in ledger["lots"].get(symbol, []))
         if book <= 0:
-            print(f"  NOTE: {symbol} is in the account but in no sleeve; the bot leaves it alone")
             continue
-        print(f"  NOTE: ledger had {book:.6f} {symbol}, account has {real:.6f}; ledger adjusted")
-        for sleeve in ledger["sleeves"].values():
-            if symbol in sleeve["positions"]:
-                sleeve["positions"][symbol] *= real / book
-                if sleeve["positions"][symbol] <= 1e-9:
-                    del sleeve["positions"][symbol]
+        if real < tracked - 1e-9:
+            lot_remove(ledger, symbol, tracked - real)
+        elif real > tracked + 1e-9 and tracked > 0 and real > book * 1.01:   # split: keep the dates
+            for lot in ledger["lots"][symbol]:
+                lot[1] *= real / tracked
+                lot[2] *= tracked / real
+        elif real > tracked + 1e-9:                                           # unknown age: count as new
+            lot_add(ledger, symbol, real - tracked, prices.get(symbol, 0))
 
 
 # ------------------------------------------------------------------ what each sleeve wants
 
-def sleeve_deltas(sleeve, weights, prices):
-    """Dollar change per symbol for one sleeve (+ buy, - sell).
+def sleeve_deltas(sleeve, weights, prices, policy="tax_aware"):
+    """Returns ({symbol: dollars}, forced). Positive dollars buy, negative sell.
 
     Built to sell as little as possible, because a sale of a winner is a taxable gain:
-      * A holding is sold only when it has left the sleeve's targets, and then in full.
+      * A holding is sold only after it has left the sleeve's targets ("never" policy:
+        not even then). Whether that sale waits for the one-year mark is decided at
+        trade time, where the account's purchase dates are known.
       * A holding that stays is never trimmed, however far it has run.
       * Cash (deposits, dividends, sale proceeds) goes to the holdings furthest below
         their target weight, so new money does the rebalancing.
-      * Negative cash (a withdrawal) is covered by selling every holding in proportion.
+      * Negative cash (a withdrawal) is covered by selling every holding in proportion;
+        those sales are forced and ignore the one-year wait.
     """
     if not weights:
-        return {}
+        return {}, False
     value = sleeve_value(sleeve, prices)
     held = {s: q * prices[s] for s, q in sleeve["positions"].items()}
-    deltas = {s: -v for s, v in held.items() if weights.get(s, 0) == 0}
-    kept = {s: v for s, v in held.items() if weights.get(s, 0) > 0}
-    if sleeve["cash"] < -0.01 * max(value, 1) and not deltas and kept:
-        for symbol, dollars in kept.items():
-            deltas[symbol] = sleeve["cash"] * dollars / sum(kept.values())
-    short = {s: weights[s] * value - held.get(s, 0) for s in weights}
+    dropped = {s: v for s, v in held.items() if weights.get(s, 0) == 0}
+    if policy == "never":
+        deltas = {}
+    elif sleeve["cash"] < -0.01 * max(value, 1) and held:
+        deltas = {s: sleeve["cash"] * v / sum(held.values()) for s, v in held.items()}
+        return {s: d for s, d in deltas.items() if abs(d) >= 0.01}, True
+    else:
+        deltas = {s: -v for s, v in dropped.items()}
+    investable = value - sum(dropped.values())          # dropped names are not part of the mix
+    short = {s: weights[s] * investable - held.get(s, 0) for s in weights}
     short = {s: d for s, d in short.items() if d > 0}
     if sleeve["cash"] >= 0.01 and short:
         scale = min(1.0, sleeve["cash"] / sum(short.values()))
         deltas.update({s: d * scale for s, d in short.items()})
-    return {s: d for s, d in deltas.items() if abs(d) >= 0.01}
+    return {s: d for s, d in deltas.items() if abs(d) >= 0.01}, False
 
 
 # ------------------------------------------------------------------ trading
 
-def trade_symbol(ledger, symbol, wants, price, broker, buy_scale=1.0):
+def trade_symbol(ledger, symbol, wants, price, broker, waiting=(), buy_scale=1.0):
     """Settle one symbol across sleeves and update the ledger from the actual fill.
 
     Sleeves that sell and sleeves that buy the same symbol are matched against each
-    other at the reference price; only the difference goes to the market.
+    other at the reference price; only the difference goes to the market. Sleeves
+    named in `waiting` are selling a dropped holding under the "tax_aware" policy:
+    they may sell to another sleeve (no real sale happens), and to the market only
+    as far as the oldest shares are at a loss or more than a year old.
     """
     sleeves = ledger["sleeves"]
     buys = {n: d * buy_scale for n, d in wants.items() if d > 0}
     sells = {n: -d for n, d in wants.items() if d < 0}
-    total_buy, total_sell = sum(buys.values()), sum(sells.values())
+    total_buy = sum(buys.values())
+    held = sum(s["positions"].get(symbol, 0) for s in sleeves.values())
+    patient = sum(d for n, d in sells.items() if n in waiting)
+    if patient > 0:
+        free = sum(sells.values()) - patient
+        room = max(total_buy - free, 0) + tax_free_qty(ledger, symbol, price) * price
+        if room < patient:
+            sells = {n: (d * room / patient if n in waiting else d) for n, d in sells.items()}
+            sells = {n: d for n, d in sells.items() if d >= 0.01}
+    total_sell = sum(sells.values())
     cross = min(total_buy, total_sell)
     net = total_buy - total_sell
     got_qty = got_cost = sold_qty = sold_cash = 0.0
-    held_qty = sum(s["positions"].get(symbol, 0) for s in sleeves.values())
 
-    if total_buy == 0 and total_sell >= 0.999 * held_qty * price:   # every holder is selling out
-        sold_qty, fill_price = broker.sell(symbol, None)
+    if total_buy == 0 and total_sell > 0 and total_sell >= 0.999 * held * price:
+        sold_qty, fill_price = broker.sell(symbol, None)    # every holder is selling out
         sold_cash = sold_qty * fill_price
-        holders = {n: s["positions"].get(symbol, 0) for n, s in sleeves.items()}
-        total = sum(holders.values())
-        for name, qty in holders.items():
-            if qty > 0 and total > 0 and sold_qty > 0:
-                part = qty / total
-                sleeves[name]["cash"] += sold_cash * part
-                left = qty - sold_qty * part
-                sleeves[name]["positions"][symbol] = left
-                if left <= 1e-9:
-                    del sleeves[name]["positions"][symbol]
-        return ("sell", sold_cash) if sold_qty else None
-
-    if net >= MIN_TRADE_USD:
+    elif net >= MIN_TRADE_USD:
         got_qty, fill_price = broker.buy(symbol, math.floor(net * 100) / 100, price)   # never overspend
         got_cost = got_qty * fill_price
     elif net <= -MIN_SELL_USD:
-        sold_qty, fill_price = broker.sell(symbol, round(min(-net / price, held_qty), 9))
+        sold_qty, fill_price = broker.sell(symbol, round(min(-net / price, held), 9))
         sold_cash = sold_qty * fill_price
+    lot_add(ledger, symbol, got_qty, got_cost / got_qty if got_qty else 0)
+    lot_remove(ledger, symbol, sold_qty)
 
     for name, dollars in buys.items():                      # buyers share cross + market buy
         part = dollars / total_buy
@@ -397,19 +499,31 @@ def trade_symbol(ledger, symbol, wants, price, broker, buy_scale=1.0):
     return None
 
 
-def trade_round(ledger, targets, prices, broker):
+def trade_round(ledger, targets, urgent, prices, broker):
     """One pass: every sleeve states its wishes, sells go first, then buys."""
-    wants = {}                                              # symbol -> {sleeve: dollars}
+    wants, waiting = {}, {}                                 # symbol -> {sleeve: dollars} / {sleeves}
     for name, sleeve in ledger["sleeves"].items():
         weights = {s: w for s, w in (targets.get(name) or {}).items() if s in prices}
-        for symbol, dollars in sleeve_deltas(sleeve, weights, prices).items():
+        policy = SELL_POLICY.get(name, "tax_aware")
+        if weights:                                         # remember when and at what price a name was dropped
+            for symbol in sleeve["positions"]:
+                if symbol not in weights:
+                    sleeve["dropped"].setdefault(symbol, [str(today()), prices[symbol]])
+            for symbol in [s for s in sleeve["dropped"] if s in weights or s not in sleeve["positions"]]:
+                del sleeve["dropped"][symbol]
+        deltas, forced = sleeve_deltas(sleeve, weights, prices, policy)
+        for symbol, dollars in deltas.items():
             wants.setdefault(symbol, {})[name] = dollars
+            if (dollars < 0 and policy == "tax_aware" and not forced
+                    and symbol not in urgent.get(name, ())):
+                waiting.setdefault(symbol, set()).add(name)
     net = {s: sum(w.values()) for s, w in wants.items()}
     done = []
     for symbol in sorted(wants, key=lambda s: net[s]):      # most negative (sells) first
         if net[symbol] > 0:
             break
-        result = trade_symbol(ledger, symbol, wants[symbol], prices[symbol], broker)
+        result = trade_symbol(ledger, symbol, wants[symbol], prices[symbol], broker,
+                              waiting.get(symbol, ()))
         if result:
             done.append((symbol,) + result)
     buy_symbols = [s for s in sorted(wants) if net[s] > 0]
@@ -428,17 +542,18 @@ def trade_round(ledger, targets, prices, broker):
         print(f"  Buys (${need:,.2f}) exceed available cash (${available:,.2f}); "
               f"buying {scale:.0%} now and the rest on the next run.")
     for symbol in buy_symbols:
-        result = trade_symbol(ledger, symbol, wants[symbol], prices[symbol], broker, scale)
+        result = trade_symbol(ledger, symbol, wants[symbol], prices[symbol], broker,
+                              waiting.get(symbol, ()), scale)
         if result:
             done.append((symbol,) + result)
     return done
 
 
-def run_trades(ledger, targets, prices, broker):
+def run_trades(ledger, targets, urgent, prices, broker):
     """Up to three passes, so cash freed by a sale in one pass is spent in the next."""
     done = []
     for _ in range(3):
-        trades = trade_round(ledger, targets, prices, broker)
+        trades = trade_round(ledger, targets, urgent, prices, broker)
         done.extend(trades)
         if not trades:
             break
@@ -634,7 +749,7 @@ def update_readme():
 
 # ------------------------------------------------------------------ main
 
-def run(broker, ledger, targets, execute, extra_deposit=0.0, live=True):
+def run(broker, ledger, targets, execute, extra_deposit=0.0, live=True, urgent=None):
     """One full pass. Returns (ledger, prices, trades). The ledger is changed in place.
 
     On a paper account (live=False) the starting balance is play money, so only
@@ -649,7 +764,8 @@ def run(broker, ledger, targets, execute, extra_deposit=0.0, live=True):
     if missing:
         print(f"  No price for {', '.join(sorted(set(missing)))}; left out of this run")
 
-    reconcile_positions(ledger, {s: q for s, (q, p) in real.items()})
+    spare = broker.cash() - sum(s["cash"] for s in ledger["sleeves"].values()) if live else None
+    reconcile_positions(ledger, {s: q for s, (q, p) in real.items()}, prices, spare)
 
     deposits = extra_deposit
     for kind in ("CSD", "CSW", "DIV") if live else ("DIV",):
@@ -684,7 +800,7 @@ def run(broker, ledger, targets, execute, extra_deposit=0.0, live=True):
 
     if not execute:
         broker = DryRun(broker, prices, {s: q for s, (q, p) in real.items()}, book_cash)
-    trades = run_trades(ledger, targets, prices, broker)
+    trades = run_trades(ledger, targets, urgent or {}, prices, broker)
     return ledger, prices, trades
 
 
@@ -719,8 +835,9 @@ def main():
     if args.execute and not broker.is_open():
         print("Market is closed. Nothing done.")
         return
-    targets = gather_targets()
-    ledger, prices, trades = run(broker, load_ledger(), targets, args.execute, args.deposit, args.live)
+    targets, urgent = gather_targets()
+    ledger, prices, trades = run(broker, load_ledger(), targets, args.execute, args.deposit,
+                                 args.live, urgent)
     report(ledger, prices, trades)
     if not args.execute:
         print("\nDry run. Nothing was sent or saved. Add --execute to trade.")

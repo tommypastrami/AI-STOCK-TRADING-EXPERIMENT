@@ -78,12 +78,14 @@ Claude never places orders and never sees the Alpaca keys.
   you recognise. This repo is public, and anyone can open one.
 - **Deposits:** no action needed. The bot finds them on its next run.
 - **Change the split:** edit `SHARES` in `portfolio_bot.py`.
-- **Change the index basket:** edit `DIVERSIFICATION_TICKERS` in `portfolio_bot.py`.
+- **Change the index basket:** edit `DIVERSIFICATION_TICKERS` in `portfolio_bot.py`. A
+  removed ticker is kept, not sold; it just stops receiving new money.
+- **Change when things are sold:** edit `SELL_POLICY` in `portfolio_bot.py`.
 - **Change the defense list:** edit `WW3_UNIVERSE` in `research_data.py`.
 - **A run failed:** open it on the Actions tab. The log says what happened. A run on a
   market holiday does nothing and is not a failure.
-- **Do not trade by hand** in the Alpaca account and do not edit `ledger.json`. The
-  bot expects the account to hold only what the ledger says.
+- **Do not buy by hand** in the Alpaca account and do not edit `ledger.json`. Selling
+  by hand is supported; see *Selling and taxes*.
 - **Pause:** Actions → Portfolio run → ⋯ → Disable workflow.
 - **Keys:** never commit them. If one leaks, regenerate it in Alpaca and update the secret.
 - **Taxes:** in a taxable account every sale is a taxable event. See *Selling and
@@ -93,18 +95,52 @@ Claude never places orders and never sees the Alpaca keys.
 
 ## Selling and taxes
 
-The bot is built to sell rarely, because a gain on shares held a year or less is
-taxed as ordinary income.
+A gain on shares held a year or less is taxed as ordinary income; held longer, it
+gets the lower long-term rate. The bot is built around that line.
 
-- A holding is sold only when it leaves its sleeve's targets, and then in full.
-- A holding that stays is never trimmed. Deposits, dividends and sale proceeds go to
-  whatever is furthest below its target, so new money does the rebalancing.
-- The research rules in `PLAYBOOK.md` keep an existing holding unless it has clearly
-  fallen out of favour, and each run reports how many names it replaced.
-- `diversification` never sells unless its list is edited.
+What every sleeve does:
 
-What this costs: a sleeve can drift away from its target weights, and the research
-sleeves follow their source methods less closely than a full monthly re-pick would.
+- A holding that is still a target is never trimmed, however far it has run.
+  Deposits, dividends and sale proceeds go to whatever is furthest below target.
+- A holding can be sold only after it has left its sleeve's targets.
+
+What happens then is set per sleeve in `SELL_POLICY`:
+
+| Sleeve | Policy | Why |
+|---|---|---|
+| `diversification` | `never` | Owner's rule. Editing the list only changes where new money goes. Old holdings stay until sold by hand. |
+| `pelosi` | `tax_aware` | Studies of disclosed congressional trades find the stocks members sell do not go on to lag. No reason to pay tax to follow her out. |
+| `grok_style` | `tax_aware` | The research behind it shows a next-day effect in small stocks that has faded. Nothing shows a large stock dropped at a monthly re-score lags by more than the tax. |
+| `claude_style` | `tax_aware`, plus `sell_now` when a holding's `wrong_if` condition comes true | A broken thesis is a specific reason to leave. A slipped score is not. |
+| `ww3` | `tax_aware` | Scores move slowly, so the wait costs little. |
+| `inverse_cramer` | `tax_aware` | The published studies find the price effect of his sell calls does not reverse, so fresh names have no shown edge over old ones. |
+
+`tax_aware` means: sell at once if that realizes a loss; if the holding is in profit,
+wait until the shares are more than a year old. Alpaca always sells the oldest shares
+first, so a position built from monthly deposits is sold in monthly steps as each
+purchase passes its first birthday. A waiting winner that falls back to its cost is
+sold then.
+
+What this costs: a sleeve can hold stocks its method no longer picks, so it follows
+that method less closely. The rule pays only if your long-term rate is below your
+ordinary rate, and only by that gap times the gain. The ledger records the date and
+price at which each holding was dropped, and every research run reports how the
+waiting holdings did afterwards. If they lag by more than the tax saved, change the
+policy to `always`.
+
+A loss is only usable if the same stock is not bought back within 30 days (the wash
+sale rule). The research rules avoid flipping names in and out for that reason.
+
+Selling by hand:
+
+- Take the ticker out of its list first, or the bot buys it back with new money.
+- The bot notices the missing shares on its next run and credits the cash to the
+  sleeve that held them. That cash is then invested in the sleeve's current targets
+  unless you withdraw it.
+- A withdrawal is taken from every sleeve by the 60:60:60:60:60:25 ratio. To take it
+  from one sleeve, set `WITHDRAW_FROM` to that sleeve's name before the next run.
+- A `never` sleeve does not sell to cover its share of a withdrawal. It shows
+  negative cash until new deposits fill the hole.
 
 ## Security
 
