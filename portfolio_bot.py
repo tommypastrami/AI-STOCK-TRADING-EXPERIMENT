@@ -22,8 +22,11 @@ How the money is kept apart
     a sleeve back toward its target weights.
 
 Where the targets come from
-  pelosi           House Clerk filings. OUR rule: purchases minus sales over 3 years
-                   (range midpoints), top 10, options counted as the underlying stock.
+  pelosi           Half from House Clerk filings of the members in PELOSI_MEMBERS.
+                   OUR rule: purchases minus sales over 3 years (range midpoints),
+                   pooled, top 10, options counted as the underlying stock.
+                   Half from targets/pelosi_autopilot.json, the holdings Autopilot
+                   publishes for its Pelosi Tracker+ (see PELOSI_AUTOPILOT_SHARE).
   diversification  Equal weight in DIVERSIFICATION_TICKERS.
   the other four   targets/<name>.json, written by the monthly Claude research run
                    that follows PLAYBOOK.md and merged by the owner.
@@ -92,6 +95,16 @@ MIN_PRICE_USD = 5.00       # the bot refuses to buy stocks under $5 or traded ov
 
 PELOSI_LOOKBACK_YEARS = 3
 PELOSI_TOP_N = 10
+# House members whose trade filings feed the pelosi sleeve, as (last name, first name)
+# in the Clerk's index. Their trades are pooled by dollar amount. Ro Khanna is left
+# out: his filings are paper scans with no text to read.
+PELOSI_MEMBERS = [("Pelosi", "Nancy"), ("Cisneros", "Gilbert"),
+                  ("Wasserman Schultz", "Debbie"), ("Crenshaw", "Daniel")]
+# Share of the pelosi sleeve that follows targets/pelosi_autopilot.json: the names and
+# weights Autopilot publishes for its Pelosi Tracker+, copied by the monthly research
+# run. The rest follows the filings above. Without that file the filings get it all.
+PELOSI_AUTOPILOT_SHARE = 0.5
+PELOSI_AUTOPILOT_MAX_AGE = 45      # days before the bot warns that the file is old
 
 HERE = Path(__file__).resolve().parent
 TARGETS_DIR = HERE / "targets"
@@ -131,7 +144,8 @@ def load_targets_file(name):
     if abs(sum(float(v) for v in weights.values()) - 1) > 0.02:
         raise ValueError(f"weights in targets/{name}.json do not sum to 1")
     age = (today() - dt.date.fromisoformat(data["computed_on"])).days
-    if age > FILE_STRATEGIES[name]:
+    limit = PELOSI_AUTOPILOT_MAX_AGE if name == "pelosi_autopilot" else FILE_STRATEGIES[name]
+    if age > limit:
         print(f"    WARNING: targets/{name}.json is {age} days old")
     urgent = {str(x).upper() for x in data.get("sell_now", [])}
     return normalize(weights), data["computed_on"], urgent
@@ -204,6 +218,15 @@ def pelosi_weights(trades, as_of=None):
     return normalize({k: v for v, k in top})
 
 
+def blend(first, second, second_share):
+    """Mix two sets of weights. A symbol in both gets both parts."""
+    out = {}
+    for weights, share in ((first, 1 - second_share), (second, second_share)):
+        for symbol, w in weights.items():
+            out[symbol] = out.get(symbol, 0) + w * share
+    return normalize(out)
+
+
 def pelosi_trades():
     import pdfplumber
     import requests
@@ -219,7 +242,9 @@ def pelosi_trades():
         with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
             root = ET.fromstring(zf.read(f"{year}FD.xml"))
         for member in root.iter("Member"):
-            if (member.findtext("Last") or "").strip().lower() != "pelosi":
+            last = (member.findtext("Last") or "").strip().lower()
+            first = (member.findtext("First") or "").strip().lower()
+            if not any(last == l.lower() and first.startswith(f.lower()) for l, f in PELOSI_MEMBERS):
                 continue
             if (member.findtext("FilingType") or "").strip() != "P":
                 continue
@@ -248,6 +273,15 @@ def gather_targets():
         try:
             if name == "pelosi":
                 weights, note = pelosi_weights(pelosi_trades()), "from House Clerk filings"
+                try:
+                    published, computed_on, _ = load_targets_file("pelosi_autopilot")
+                    weights = blend(weights, published, PELOSI_AUTOPILOT_SHARE)
+                    note += (f", {PELOSI_AUTOPILOT_SHARE:.0%} from Autopilot's published "
+                             f"list of {computed_on}")
+                except FileNotFoundError:
+                    note += " only (no targets/pelosi_autopilot.json)"
+                except Exception as err:
+                    note += f" only (targets/pelosi_autopilot.json ignored: {err})"
             elif name == "diversification":
                 weights = {t: 1 / len(DIVERSIFICATION_TICKERS) for t in DIVERSIFICATION_TICKERS}
                 note = "equal weight"

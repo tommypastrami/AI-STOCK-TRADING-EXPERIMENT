@@ -2,7 +2,8 @@
 
 A small real-money test of six stock-picking methods running side by side in one
 Alpaca brokerage account. Four of them use Claude to pick stocks from published or
-home-made rules. One copies Nancy Pelosi's disclosed trades. One is a plain basket
+home-made rules. One follows the disclosed trades of Nancy Pelosi and three other House members, mixed
+with the holdings Autopilot publishes for its Pelosi Tracker+. One is a plain basket
 of index funds for comparison.
 
 This is an experiment, not investment advice. The strategies are untested, the code
@@ -24,7 +25,7 @@ The planned buy-in is **$325 a month**.
 
 | Sleeve | Per $325 | What it holds | Where the picks come from |
 |---|---:|---|---|
-| `pelosi` | $60 | Top 10 stocks by net disclosed purchases over 3 years | House Clerk filings, read by the bot |
+| `pelosi` | $60 | Half: top 10 stocks by net disclosed purchases over 3 years, pooled over four House members. Half: the holdings Autopilot publishes for Pelosi Tracker+ | House Clerk filings, read by the bot every run; Autopilot's public pages, read by the monthly Claude run |
 | `grok_style` | $60 | 15 stocks or ETFs | Monthly Claude run following the method in Lopez-Lira's Grok white paper |
 | `claude_style` | $60 | 15 stocks or ETFs, 20% cap each | Monthly Claude run: research, builder, auditor |
 | `ww3` | $60 | 15 defense, aerospace and cyber stocks | Monthly Claude run scoring a fixed list |
@@ -111,7 +112,7 @@ What happens then is set per sleeve in `SELL_POLICY`:
 | Sleeve | Policy | Why |
 |---|---|---|
 | `diversification` | `never` | Owner's rule. Editing the list only changes where new money goes. Old holdings stay until sold by hand. |
-| `pelosi` | `tax_aware` | Studies of disclosed congressional trades find the stocks members sell do not go on to lag. No reason to pay tax to follow her out. |
+| `pelosi` | `tax_aware` | Studies of disclosed congressional trades find the stocks members sell do not go on to lag. No reason to pay tax to follow them out. |
 | `grok_style` | `tax_aware` | The research behind it shows a next-day effect in small stocks that has faded. Nothing shows a large stock dropped at a monthly re-score lags by more than the tax. |
 | `claude_style` | `tax_aware`, plus `sell_now` when a holding's `wrong_if` condition comes true | A broken thesis is a specific reason to leave. A slipped score is not. |
 | `ww3` | `tax_aware` | Scores move slowly, so the wait costs little. |
@@ -181,7 +182,7 @@ and commit both files.
 
 | Sleeve | From a published method | Our own choices |
 |---|---|---|
-| `pelosi` | Public filings under the STOCK Act | The weighting rule. Autopilot does not publish its own. |
+| `pelosi` | Public filings under the STOCK Act; the holdings and weights Autopilot shows publicly for Pelosi Tracker+ | The member list (Pelosi, Cisneros, Wasserman Schultz, Crenshaw), the weighting rule and the 50/50 mix. Autopilot does not publish its rule or name its other politicians. Ro Khanna is left out because his filings are paper scans. |
 | `grok_style` | Score S&P 500 companies 1–100, keep 30, model picks 15 and their weights, monthly | Claude does the scoring, in two passes, from Yahoo data; holdings are kept while they stay in the top 30 |
 | `claude_style` | Public descriptions: about 15 holdings, research, builder, auditor | Every number and prompt |
 | `ww3` | The theme | The list, the rubric, the weights, the schedule |

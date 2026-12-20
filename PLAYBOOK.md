@@ -15,6 +15,7 @@ Say so at the top of every run summary.
 | grok_style | Grok white paper: score S&P 500 companies 1–100 from news, fundamentals and macro; keep the top 30; the model picks 15 assets and weights; monthly; no position cap | Claude does the scoring, in two passes; Yahoo headlines; a subset of the paper's Yahoo fields |
 | claude_style | Public descriptions only: about 15 holdings, research per stock, a builder, an auditor, size limits, a thesis that can be proven wrong | Every number and prompt, including the 20% cap and monthly timing |
 | ww3 | Theme only: defense and aerospace | Universe list, rubric, weights, schedule |
+| pelosi_autopilot | The holdings and weights Autopilot shows publicly for its Pelosi Tracker+ | Equal split of the unnamed remainder; the bot mixes this file 50/50 with its own tally of House filings |
 | inverse_cramer | Autopilot's rules: Quiver's Cramer tracker, mentions tagged Bearish, Sell or Trim, top 20 by market cap, quarterly | 90-day lookback; equal weights instead of $1,000 per mention |
 
 ## Every run
@@ -55,6 +56,9 @@ Say so at the top of every run summary.
    Never guess a number.
 
 ## Turnover (grok_style, claude_style, ww3, inverse_cramer)
+
+`pelosi_autopilot` is a copy of a published list, so the rules below about scores do not
+apply to it. The bot's `tax_aware` selling still does.
 
 A gain on shares held a year or less is taxed as ordinary income. The bot therefore
 treats a holding that leaves the targets this way (`SELL_POLICY` in `portfolio_bot.py`):
@@ -129,6 +133,25 @@ Uses the same table, shortlist and reports as grok_style when both run together.
    - 0–20: valuation against growth
 3. Hold the 15 highest scores. Weight in proportion to score, then cap any weight at
    12% and spread the excess over the rest.
+
+## pelosi_autopilot (monthly)
+
+This file is half of the `pelosi` sleeve. It copies what Autopilot publishes. It involves
+no scoring and no judgment.
+
+1. Read https://start.joinautopilot.com/strategies/pelosi-tracker-8735. Note the
+   holdings date, every holding it names with a weight, and the count and combined
+   weight of the holdings it does not name.
+2. Find the newest full list of Pelosi Tracker+ holdings on Autopilot's own public
+   pages. https://start.joinautopilot.com/journal/how-to-track-congress-stock-trades
+   carries a dated list; search Autopilot's site for a newer one.
+3. Write `targets/pelosi_autopilot.json`. Holdings named with a weight get that weight.
+   The other names in the full list share the unnamed remainder equally. In `thesis`
+   put the source and its date.
+4. Checks: the number of names must equal the holdings count on the page, and every
+   holding the page names must be in the full list. If a check fails, or the full list
+   is more than 120 days older than the page, keep the old file and say why. Never add
+   a name from memory or from a site other than Autopilot's.
 
 ## inverse_cramer (every three months)
 
