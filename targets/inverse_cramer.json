@@ -1,0 +1,168 @@
+{
+  "computed_on": "2026-12-20",
+  "weights": {
+    "NVDA": 0.05,
+    "ANT": 0.05,
+    "ORCL": 0.05,
+    "INTC": 0.05,
+    "CAT": 0.05,
+    "T": 0.05,
+    "TJX": 0.05,
+    "FTNT": 0.05,
+    "ABNB": 0.05,
+    "VLO": 0.05,
+    "GLW": 0.05,
+    "CVNA": 0.05,
+    "CAH": 0.05,
+    "NKE": 0.05,
+    "NTRA": 0.05,
+    "CMG": 0.05,
+    "RKLB": 0.05,
+    "ILMN": 0.05,
+    "FROG": 0.05,
+    "GNRC": 0.05
+  },
+  "sell_now": [],
+  "holdings": [
+    {
+      "symbol": "NVDA",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Sell on 2026-11-17. Market cap $3,389B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "ANT",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Bearish on 2026-11-19. Market cap $2,073B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "ORCL",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Trim on 2026-10-15. Market cap $378B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "INTC",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Bearish on 2026-10-30. Market cap $313B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "CAT",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Trim on 2026-11-02. Market cap $261B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "T",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Sell on 2026-11-06. Market cap $159B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "TJX",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Sell on 2026-11-04. Market cap $153B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "FTNT",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Sell on 2026-10-29. Market cap $139B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "ABNB",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Bearish on 2026-10-01. Market cap $110B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "VLO",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Sell on 2026-11-09. Market cap $100B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "GLW",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Trim on 2026-11-09. Market cap $96B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "CVNA",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Bearish on 2026-10-07. Market cap $88B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "CAH",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Trim on 2026-11-06. Market cap $62B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "NKE",
+      "weight": 0.05,
+      "score": 2,
+      "thesis": "Cramer: Bearish on 2026-10-02, Bearish on 2026-10-02. Market cap $47B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "NTRA",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Trim on 2026-10-02. Market cap $45B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "CMG",
+      "weight": 0.05,
+      "score": 2,
+      "thesis": "Cramer: Bearish on 2026-10-05, Bearish on 2026-09-28. Market cap $45B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "RKLB",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Sell on 2026-10-15. Market cap $40B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "ILMN",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Trim on 2026-10-02. Market cap $35B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "FROG",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Trim on 2026-10-30. Market cap $15B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    },
+    {
+      "symbol": "GNRC",
+      "weight": 0.05,
+      "score": 1,
+      "thesis": "Cramer: Trim on 2026-12-09. Market cap $14B.",
+      "wrong_if": "Has no Bearish, Sell or Trim mention in the 90 days before the next quarterly run."
+    }
+  ]
+}

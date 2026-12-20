@@ -1,0 +1,128 @@
+{
+  "computed_on": "2026-12-20",
+  "weights": {
+    "AVGO": 0.1,
+    "LLY": 0.09,
+    "V": 0.08,
+    "META": 0.08,
+    "ADI": 0.07,
+    "NTAP": 0.07,
+    "MA": 0.06,
+    "KEYS": 0.06,
+    "CPAY": 0.06,
+    "REGN": 0.06,
+    "SCHW": 0.06,
+    "APH": 0.06,
+    "NVDA": 0.05,
+    "CVX": 0.05,
+    "MSFT": 0.05
+  },
+  "sell_now": [],
+  "holdings": [
+    {
+      "symbol": "AVGO",
+      "weight": 0.1,
+      "score": 84,
+      "thesis": "Highest score: 97% revenue growth and a 52% operating margin at 13 times forward earnings after a 28% fall.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "LLY",
+      "weight": 0.09,
+      "score": 80,
+      "thesis": "39% revenue growth and a 51% operating margin; demand does not depend on rates.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "V",
+      "weight": 0.08,
+      "score": 80,
+      "thesis": "66% operating margin, earnings beat, fees rise with inflation.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "META",
+      "weight": 0.08,
+      "score": 78,
+      "thesis": "26% revenue growth at 20 times forward earnings; price above both moving averages.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "ADI",
+      "weight": 0.07,
+      "score": 78,
+      "thesis": "42% revenue growth and 110% earnings growth at 19 times forward earnings.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "NTAP",
+      "weight": 0.07,
+      "score": 78,
+      "thesis": "35% revenue growth at 16 times forward earnings; raised guidance this month.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "MA",
+      "weight": 0.06,
+      "score": 77,
+      "thesis": "60% operating margin and 14% growth; same inflation-linked fees as Visa.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "KEYS",
+      "weight": 0.06,
+      "score": 76,
+      "thesis": "Record sales, 40% revenue growth, 19 times forward earnings.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "CPAY",
+      "weight": 0.06,
+      "score": 75,
+      "thesis": "50% operating margin and 36% earnings growth at 15 times forward earnings.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "REGN",
+      "weight": 0.06,
+      "score": 74,
+      "thesis": "36% revenue growth at 14 times forward earnings with $3B of debt.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "SCHW",
+      "weight": 0.06,
+      "score": 74,
+      "thesis": "12 times forward earnings; income on client cash rises with Fed hikes.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "APH",
+      "weight": 0.06,
+      "score": 74,
+      "thesis": "65% revenue growth at 21 times forward earnings after a slide since October.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "NVDA",
+      "weight": 0.05,
+      "score": 72,
+      "thesis": "103% revenue growth and $77B of free cash flow at 8 times forward earnings; small weight because the news is negative.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "CVX",
+      "weight": 0.05,
+      "score": 72,
+      "thesis": "$26B of free cash flow at 12 times forward earnings; the only energy holding.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    },
+    {
+      "symbol": "MSFT",
+      "weight": 0.05,
+      "score": 72,
+      "thesis": "47% operating margin and 32% earnings growth at 19 times forward earnings.",
+      "wrong_if": "Is no longer among the 30 best scores at the next run."
+    }
+  ]
+}

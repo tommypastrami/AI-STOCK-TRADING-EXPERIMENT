@@ -1,0 +1,128 @@
+{
+  "computed_on": "2026-12-20",
+  "weights": {
+    "LMT": 0.0792,
+    "HII": 0.0763,
+    "NOC": 0.0744,
+    "LHX": 0.0735,
+    "LDOS": 0.0735,
+    "GD": 0.0697,
+    "CACI": 0.0687,
+    "RTX": 0.0668,
+    "SAIC": 0.0658,
+    "BWXT": 0.0649,
+    "AVAV": 0.0601,
+    "CW": 0.0592,
+    "PLTR": 0.0573,
+    "BAH": 0.0553,
+    "KTOS": 0.0553
+  },
+  "sell_now": [],
+  "holdings": [
+    {
+      "symbol": "LMT",
+      "weight": 0.0792,
+      "score": 83,
+      "thesis": "Almost all revenue is defense; Guam contract and seeker test win. Parts: revenue share 30/30, contracts 26/30, financial strength 12/20, valuation 15/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "HII",
+      "weight": 0.0763,
+      "score": 80,
+      "thesis": "Navy shipbuilder; large backlog; 15 times forward earnings; thin 7% margin. Parts: revenue share 30/30, contracts 24/30, financial strength 10/20, valuation 16/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "NOC",
+      "weight": 0.0744,
+      "score": 78,
+      "thesis": "Almost all defense and space; thin news this month. Parts: revenue share 29/30, contracts 22/30, financial strength 13/20, valuation 14/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "LHX",
+      "weight": 0.0735,
+      "score": 77,
+      "thesis": "Mostly defense electronics; 37% earnings growth. Parts: revenue share 28/30, contracts 21/30, financial strength 14/20, valuation 14/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "LDOS",
+      "weight": 0.0735,
+      "score": 77,
+      "thesis": "Government IT and defense; 12 times forward earnings. Parts: revenue share 26/30, contracts 20/30, financial strength 13/20, valuation 18/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "GD",
+      "weight": 0.0697,
+      "score": 73,
+      "thesis": "About three quarters defense; double downgrade from Morgan Stanley. Parts: revenue share 23/30, contracts 20/30, financial strength 16/20, valuation 14/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "CACI",
+      "weight": 0.0687,
+      "score": 72,
+      "thesis": "Defense and intelligence IT. Parts: revenue share 27/30, contracts 20/30, financial strength 11/20, valuation 14/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "RTX",
+      "weight": 0.0668,
+      "score": 70,
+      "thesis": "About half defense; NATO contract, $1.9B Patriot award, Tomahawk supply deal. Parts: revenue share 17/30, contracts 27/30, financial strength 15/20, valuation 11/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "SAIC",
+      "weight": 0.0658,
+      "score": 69,
+      "thesis": "Government IT; 13 times forward earnings. Parts: revenue share 26/30, contracts 16/30, financial strength 10/20, valuation 17/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "BWXT",
+      "weight": 0.0649,
+      "score": 68,
+      "thesis": "Naval reactors for the US government; leadership transition. Parts: revenue share 24/30, contracts 24/30, financial strength 10/20, valuation 10/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "AVAV",
+      "weight": 0.0601,
+      "score": 63,
+      "thesis": "Military drones; contract momentum; no operating profit. Parts: revenue share 28/30, contracts 22/30, financial strength 6/20, valuation 7/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "CW",
+      "weight": 0.0592,
+      "score": 62,
+      "thesis": "Over half defense, naval nuclear; price well under the 200-day average. Parts: revenue share 18/30, contracts 19/30, financial strength 16/20, valuation 9/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "PLTR",
+      "weight": 0.0573,
+      "score": 60,
+      "thesis": "About half government; 96% revenue growth; 80 times forward earnings. Parts: revenue share 14/30, contracts 26/30, financial strength 20/20, valuation 0/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "BAH",
+      "weight": 0.0553,
+      "score": 58,
+      "thesis": "Government consulting; revenue down 4%. Parts: revenue share 24/30, contracts 12/30, financial strength 7/20, valuation 15/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    },
+    {
+      "symbol": "KTOS",
+      "weight": 0.0553,
+      "score": 58,
+      "thesis": "Drones and missiles; 36% revenue growth; no operating profit. Parts: revenue share 24/30, contracts 20/30, financial strength 6/20, valuation 8/20.",
+      "wrong_if": "Is no longer among the 20 best scores at the next run."
+    }
+  ]
+}
