@@ -38,11 +38,13 @@ never with deposits, so sleeves can be compared fairly.
 
 ## How it runs
 
-1. **Every Tuesday**, GitHub Actions runs `portfolio_bot.py`. It reads new deposits
-   and dividends from Alpaca, splits them, trades each sleeve toward its targets,
-   and updates the ledger and the table above.
-2. **Every month**, a scheduled Claude session does the research in `PLAYBOOK.md`
-   and opens a pull request with new `targets/*.json` files and its reasoning.
+1. **Every weekday** around 11 am Eastern, GitHub Actions runs `portfolio_bot.py`. It
+   reads new deposits and dividends from Alpaca, splits them, buys toward each
+   sleeve's targets, and updates the ledger and the table above. On most days there
+   is nothing new and it does nothing.
+2. **On the 1st of every month**, a scheduled Claude session does the research in
+   `PLAYBOOK.md` and opens a pull request with new `targets/*.json` files and its
+   reasoning. The run trades nothing, so the date does not matter to the market.
 3. **A person merges the pull request.** That is the approval step. Nothing Claude
    proposes is traded until it is on `main`.
 
@@ -198,6 +200,6 @@ None of these will match the Autopilot portfolios they imitate.
 | `research/` | One write-up per research run |
 | `ledger.json` | Who owns what. Written by the bot. |
 | `performance/history.csv` | One row per sleeve per run |
-| `.github/workflows/portfolio-run.yml` | The weekly schedule |
+| `.github/workflows/portfolio-run.yml` | The weekday schedule |
 | `.github/workflows/pr-check.yml` | Flags pull requests that change code or settings |
 | `requirements.in`, `requirements.txt` | The bot's packages and their hash-pinned lock |

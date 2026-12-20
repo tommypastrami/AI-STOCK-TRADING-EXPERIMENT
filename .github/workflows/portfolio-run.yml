@@ -2,7 +2,7 @@ name: Portfolio run
 
 on:
   schedule:
-    - cron: "5 16 * * 2"   # Tuesdays 16:05 UTC: 11:05 am Eastern in winter, 12:05 pm in summer
+    - cron: "5 16 * * 1-5"   # weekdays 16:05 UTC: 11:05 am Eastern in winter, 12:05 pm in summer
   workflow_dispatch:
     inputs:
       execute:
