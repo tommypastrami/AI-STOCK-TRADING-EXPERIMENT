@@ -29,6 +29,13 @@ moves, move the months with it.
   break-even at roughly half a point a year at a 15% long-term rate, and at about zero
   at a 0% rate. With picks 3 points a year better, selling was worth about 7% over ten
   years; with picks 3 points worse, it cost about 8%.
+- **Second simulation, December 21, 2026:** 300 ten-year paths resampled from real
+  monthly returns of 381 S&P 500 companies, 2005 to 2026. With no edge assumed, keeping
+  winners beat selling them by about 9% of the active sleeves when each stock kept its
+  own 22-year average return, and by about 1% when every stock was given the same
+  average. With picks 3 points a year better, the two rules tied in the first version
+  and selling won by about 8% in the second. The first version knows which companies
+  turned out to be long-run winners, so the truth is between the two.
 - **Evidence to gather:** `research/dropped-holdings.md`, which tracks each dropped
   winner against its sleeve. Also the owner's long-term rate for the year.
 - **Look again:** August 2027 (six months of data, no decision). Decide in January 2028,
@@ -42,6 +49,11 @@ moves, move the months with it.
   same simulation, keeping losers gained about 1% over ten years if they outran the
   market by 3 points a year for three years, and lost about 3% if they lagged by 3
   points for one year. The loss is a tax deduction either way.
+- **Second simulation, December 21, 2026:** on the resampled real returns, keeping
+  losers lost 1% to 3% of the active sleeves in both versions. It came out about even
+  only when the holdings dropped were the weakest of the last six months. In Kenneth
+  French's data for all US stocks, 1927 to 2026, the tenth of stocks with the worst
+  prior-year return went on to earn -0.9% a year against about 10% for the middle.
 - **Evidence to gather:** from the first sale on, list every loser the bot sold in
   `research/dropped-holdings.md`: date, sale price, price now, and the sleeve's NAV
   change over the same dates.
