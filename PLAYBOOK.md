@@ -42,18 +42,23 @@ Say so at the top of every run summary.
    `sell_now` is normally empty; see *Turnover*.
 5. Review: read `performance/history.csv` and report each sleeve's NAV change since the
    last research run. Check last month's `wrong_if` conditions against the new data.
-6. Deliver by pull request only. Create a branch `research/YYYY-MM`, commit the changed
+   Report the year's tax tally from the `tax` section of `ledger.json`: realized
+   short-term gain, realized long-term gain, dividends and number of sales.
+6. Open questions: read `research/open-questions.md` and follow the instructions at its
+   top. For each question whose month has arrived, write up the evidence and a
+   recommendation. The owner decides; never change a rule because of that file.
+7. Deliver by pull request only. Create a branch `research/YYYY-MM`, commit the changed
    `targets/*.json` files plus `research/YYYY-MM.md`, and open a pull request titled
    "Research run YYYY-MM". Never push to `main`. Merging is the owner's approval, and
    the next scheduled bot run trades whatever `main` holds.
-7. The pull request description and `research/YYYY-MM.md` hold the summary: what
+8. The pull request description and `research/YYYY-MM.md` hold the summary: what
    changed for each strategy, one line of reasoning per change, the review from step 5,
-   anything that failed, and the data gaps.
-8. A proposed change to the rules (this playbook, the universe lists, the settings in
+   the open questions from step 6, anything that failed, and the data gaps.
+9. A proposed change to the rules (this playbook, the universe lists, the settings in
    `portfolio_bot.py`) goes in the same pull request as its own commit, with the reason
    and the evidence. Propose at most one rule change per run.
-9. If a step fails or the data looks wrong, leave the old file in place and say why.
-   Never guess a number.
+10. If a step fails or the data looks wrong, leave the old file in place and say why.
+    Never guess a number.
 
 ## Turnover (grok_style, claude_style, ww3, inverse_cramer)
 
@@ -89,6 +94,10 @@ These are our rules. The Grok white paper re-picks all 15 every month and ignore
 - For each such holding, report its price change since it was dropped next to the
   change in its sleeve's NAV over the same dates (from `performance/history.csv`).
 - Append the figures to `research/dropped-holdings.md`.
+- In the same file, keep a list of every holding the bot sold at a loss: date, sale
+  price, price now, and the sleeve's NAV change over the same dates. A sold loser is a
+  name that left the targets and is in neither `positions` nor `dropped`. This tests
+  the other half of the rule (open question 2).
 - Once six months of figures exist, say plainly whether the waiting holdings have
   lagged their sleeves by more than the tax a sale would have cost, and only then
   propose a change to `SELL_POLICY`.

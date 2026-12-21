@@ -301,7 +301,7 @@ def gather_targets():
 
 def new_ledger():
     blank = {"units": 0.0, "contributed": 0.0, "cash": 0.0, "positions": {}, "dropped": {}}
-    return {"sleeves": {name: copy.deepcopy(blank) for name in SHARES}, "lots": {},
+    return {"sleeves": {name: copy.deepcopy(blank) for name in SHARES}, "lots": {}, "tax": {},
             "cursors": {}, "total_units": 0.0, "total_contributed": 0.0}
 
 
@@ -311,6 +311,7 @@ def load_ledger():
         ledger["sleeves"].setdefault(name, copy.deepcopy(new_ledger()["sleeves"][name]))
         ledger["sleeves"][name].setdefault("dropped", {})
     ledger.setdefault("lots", {})
+    ledger.setdefault("tax", {})
     return ledger
 
 
@@ -353,11 +354,26 @@ def lot_add(ledger, symbol, qty, price):
         ledger["lots"].setdefault(symbol, []).append([str(today()), qty, price])
 
 
-def lot_remove(ledger, symbol, qty):
-    """Take shares out oldest first, the way the broker does (FIFO)."""
+def tax_year(ledger):
+    """This calendar year's running totals for the tax return."""
+    return ledger.setdefault("tax", {}).setdefault(
+        str(today().year), {"short_term": 0.0, "long_term": 0.0, "dividends": 0.0, "sales": 0})
+
+
+def lot_remove(ledger, symbol, qty, sold_at=None):
+    """Take shares out oldest first, the way the broker does (FIFO).
+
+    With `sold_at` (the price of a real sale) the gain or loss on each lot is added to
+    the year's tally: long-term if held more than one year, otherwise short-term.
+    """
     lots = ledger["lots"].get(symbol, [])
+    if sold_at is not None and qty > 1e-12 and lots:
+        tax_year(ledger)["sales"] += 1
     while qty > 1e-12 and lots:
         take = min(qty, lots[0][1])
+        if sold_at is not None:
+            kind = "long_term" if is_long_term(lots[0][0]) else "short_term"
+            tax_year(ledger)[kind] += take * (sold_at - lots[0][2])
         lots[0][1] -= take
         qty -= take
         if lots[0][1] <= 1e-12:
@@ -404,6 +420,7 @@ def reconcile_positions(ledger, real_qty, prices, spare_cash=None):
             held[symbol] = held.get(symbol, 0) + qty
     for symbol in sorted(set(held) | set(real_qty)):
         book, real = held.get(symbol, 0), real_qty.get(symbol, 0)
+        by_hand = False
         if abs(book - real) > 1e-6 * max(real, 1e-3):
             if book <= 0:
                 print(f"  NOTE: {symbol} is in the account but in no sleeve; the bot leaves it alone")
@@ -425,8 +442,8 @@ def reconcile_positions(ledger, real_qty, prices, spare_cash=None):
         tracked = sum(q for _, q, _ in ledger["lots"].get(symbol, []))
         if book <= 0:
             continue
-        if real < tracked - 1e-9:
-            lot_remove(ledger, symbol, tracked - real)
+        if real < tracked - 1e-9:                # a sale by hand is tallied at today's price
+            lot_remove(ledger, symbol, tracked - real, prices.get(symbol) if by_hand else None)
         elif real > tracked + 1e-9 and tracked > 0 and real > book * 1.01:   # split: keep the dates
             for lot in ledger["lots"][symbol]:
                 lot[1] *= real / tracked
@@ -509,7 +526,7 @@ def trade_symbol(ledger, symbol, wants, price, broker, waiting=(), buy_scale=1.0
         sold_qty, fill_price = broker.sell(symbol, round(min(-net / price, held), 9))
         sold_cash = sold_qty * fill_price
     lot_add(ledger, symbol, got_qty, got_cost / got_qty if got_qty else 0)
-    lot_remove(ledger, symbol, sold_qty)
+    lot_remove(ledger, symbol, sold_qty, fill_price if sold_qty else None)
 
     for name, dollars in buys.items():                      # buyers share cross + market buy
         part = dollars / total_buy
@@ -770,15 +787,33 @@ def performance_markdown():
     return "\n".join(out)
 
 
-def update_readme():
+def tax_markdown(ledger):
+    """The README's tax tally: realized gains and dividends per calendar year."""
+    years = {y: t for y, t in (ledger or {}).get("tax", {}).items()
+             if t["sales"] or abs(t["dividends"]) > 0.005}
+    if not years:
+        return ""
+    money = lambda v: f"{'-' if v < -0.005 else ''}${abs(v):,.2f}"
+    out = ["", "Realized for taxes (the bot's own count; the broker's tax forms are the official record):", "",
+           "| Year | Short-term gain | Long-term gain | Dividends | Sales |", "|---|---:|---:|---:|---:|"]
+    for year in sorted(years):
+        t = years[year]
+        out.append(f"| {year} | {money(t['short_term'])} | {money(t['long_term'])} | "
+                   f"{money(t['dividends'])} | {t['sales']} |")
+    out += ["", "A negative gain is a loss. Short-term means held one year or less. A sale made by hand "
+            "is counted at the price on the day the bot noticed it."]
+    return "\n".join(out)
+
+
+def update_readme(ledger=None):
     start, end = "<!-- PERFORMANCE:START -->", "<!-- PERFORMANCE:END -->"
     if not README_PATH.exists():
         return
     text = README_PATH.read_text()
     if start in text and end in text:
         head, rest = text.split(start, 1)
-        README_PATH.write_text(head + start + "\n" + performance_markdown() + "\n" + end
-                               + rest.split(end, 1)[1])
+        README_PATH.write_text(head + start + "\n" + performance_markdown() + tax_markdown(ledger)
+                               + "\n" + end + rest.split(end, 1)[1])
 
 
 # ------------------------------------------------------------------ main
@@ -812,6 +847,7 @@ def run(broker, ledger, targets, execute, extra_deposit=0.0, live=True, urgent=N
             amount = float(row.get("net_amount") or 0)
             if kind == "DIV":
                 spread_cash(ledger, amount, prices, row.get("symbol"))
+                tax_year(ledger)["dividends"] += amount
                 print(f"  Dividend ${amount:.2f} from {row.get('symbol')}")
             else:
                 deposits += amount
@@ -878,7 +914,7 @@ def main():
         return
     LEDGER_PATH.write_text(json.dumps(ledger, indent=1, sort_keys=True))
     record_history(ledger, prices)
-    update_readme()
+    update_readme(ledger)
 
 
 if __name__ == "__main__":

@@ -92,7 +92,8 @@ Claude never places orders and never sees the Alpaca keys.
 - **Pause:** Actions → Portfolio run → ⋯ → Disable workflow.
 - **Keys:** never commit them. If one leaks, regenerate it in Alpaca and update the secret.
 - **Taxes:** in a taxable account every sale is a taxable event. See *Selling and
-  taxes* below. Alpaca issues the tax forms.
+  taxes* below. The Performance section keeps a yearly tally of realized gains, losses
+  and dividends once there are any. Alpaca issues the official tax forms.
 - **Small orders:** Alpaca rejects buys under $1. A position too small to buy waits
   in cash until the sleeve grows.
 
@@ -198,7 +199,7 @@ None of these will match the Autopilot portfolios they imitate.
 | `PLAYBOOK.md` | Instructions for the monthly Claude research run |
 | `research_data.py` | Free data pulls for the research run (Wikipedia, Yahoo) |
 | `targets/` | Current picks for the four research sleeves |
-| `research/` | One write-up per research run |
+| `research/` | One write-up per research run, plus `open-questions.md` (rules to revisit, with dates) |
 | `ledger.json` | Who owns what. Written by the bot. |
 | `performance/history.csv` | One row per sleeve per run |
 | `.github/workflows/portfolio-run.yml` | The weekday schedule |
