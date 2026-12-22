@@ -39,10 +39,12 @@ never with deposits, so sleeves can be compared fairly.
 
 ## How it runs
 
-1. **Every weekday** around 11 am Eastern, GitHub Actions runs `portfolio_bot.py`. It
-   reads new deposits and dividends from Alpaca, splits them, buys toward each
-   sleeve's targets, and updates the ledger and the table above. On most days there
-   is nothing new and it does nothing.
+1. **Every weekday**, GitHub Actions runs `portfolio_bot.py` up to five times, between
+   about 6 am and 2 pm Eastern. GitHub can start a scheduled run hours late, so the
+   extra tries make sure one lands while the market is open. That run reads new
+   deposits and dividends from Alpaca, splits them, buys toward each sleeve's targets,
+   and updates the ledger and the table above. Runs outside market hours, and runs
+   after the day's work is done, do nothing. On most days there is nothing new.
 2. **On the 1st of every month**, a scheduled Claude session does the research in
    `PLAYBOOK.md` and opens a pull request with new `targets/*.json` files and its
    reasoning. The run trades nothing, so the date does not matter to the market.
