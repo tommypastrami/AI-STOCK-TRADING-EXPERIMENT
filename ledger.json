@@ -1,0 +1,51 @@
+{
+ "cursors": {},
+ "lots": {},
+ "sleeves": {
+  "claude_style": {
+   "cash": 0.0,
+   "contributed": 0.0,
+   "dropped": {},
+   "positions": {},
+   "units": 0.0
+  },
+  "diversification": {
+   "cash": 0.0,
+   "contributed": 0.0,
+   "dropped": {},
+   "positions": {},
+   "units": 0.0
+  },
+  "grok_style": {
+   "cash": 0.0,
+   "contributed": 0.0,
+   "dropped": {},
+   "positions": {},
+   "units": 0.0
+  },
+  "inverse_cramer": {
+   "cash": 0.0,
+   "contributed": 0.0,
+   "dropped": {},
+   "positions": {},
+   "units": 0.0
+  },
+  "pelosi": {
+   "cash": 0.0,
+   "contributed": 0.0,
+   "dropped": {},
+   "positions": {},
+   "units": 0.0
+  },
+  "ww3": {
+   "cash": 0.0,
+   "contributed": 0.0,
+   "dropped": {},
+   "positions": {},
+   "units": 0.0
+  }
+ },
+ "tax": {},
+ "total_contributed": 0.0,
+ "total_units": 0.0
+}

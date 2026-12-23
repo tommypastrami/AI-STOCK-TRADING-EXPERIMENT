@@ -12,7 +12,23 @@ is a hobby project, and the money in it can be lost.
 ## Performance
 
 <!-- PERFORMANCE:START -->
-_No runs yet._
+Last run: 2026-12-23. NAV starts at 100 and ignores deposits, so its change is the sleeve's performance.
+
+| Sleeve | Deposited | Value | Gain | NAV | Since start |
+|---|---:|---:|---:|---:|---:|
+| pelosi | $0.00 | $0.00 | +$0.00 | 100.00 | +0.0% |
+| grok_style | $0.00 | $0.00 | +$0.00 | 100.00 | +0.0% |
+| claude_style | $0.00 | $0.00 | +$0.00 | 100.00 | +0.0% |
+| ww3 | $0.00 | $0.00 | +$0.00 | 100.00 | +0.0% |
+| diversification | $0.00 | $0.00 | +$0.00 | 100.00 | +0.0% |
+| inverse_cramer | $0.00 | $0.00 | +$0.00 | 100.00 | +0.0% |
+| TOTAL | $0.00 | $0.00 | +$0.00 | 100.00 | +0.0% |
+
+Monthly change in NAV:
+
+| Month | pelosi | grok_style | claude_style | ww3 | diversification | inverse_cramer | TOTAL |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12 | +0.0% | +0.0% | +0.0% | +0.0% | +0.0% | +0.0% | +0.0% |
 <!-- PERFORMANCE:END -->
 
 The bot rewrites this section after every run. The raw numbers are in
