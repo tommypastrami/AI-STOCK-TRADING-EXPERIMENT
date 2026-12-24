@@ -12,7 +12,7 @@ is a hobby project, and the money in it can be lost.
 ## Performance
 
 <!-- PERFORMANCE:START -->
-Last run: 2026-12-23. NAV starts at 100 and ignores deposits, so its change is the sleeve's performance.
+Last run: 2026-12-24. NAV starts at 100 and ignores deposits, so its change is the sleeve's performance.
 
 | Sleeve | Deposited | Value | Gain | NAV | Since start |
 |---|---:|---:|---:|---:|---:|
