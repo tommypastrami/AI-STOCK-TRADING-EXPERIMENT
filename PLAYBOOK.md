@@ -60,6 +60,23 @@ Say so at the top of every run summary.
 10. If a step fails or the data looks wrong, leave the old file in place and say why.
     Never guess a number.
 
+## Buy and sell list (every run, after the targets are written)
+
+Since January 2027 the owner places the orders by hand. Each run gives them a list.
+
+1. On the run's branch, with the new targets files in place, install both requirement
+   files (`pip install -r requirements.txt -r requirements-research.txt`) and run
+   `python buy_list.py --deposit 325 --record`. Use another amount only if the owner
+   gave one for this month.
+2. Copy the printed buy list and sell list, unchanged, into `research/YYYY-MM.md`, the
+   pull request description and the final reply to the owner.
+3. Commit `research/buy-log.csv`. It is the record the next month's sell list is
+   built from, and it assumes the owner bought and sold what the list said.
+4. If the owner says they skipped or changed orders, correct `research/buy-log.csv`
+   to match before running the script.
+5. If the script fails, say so and give no list. Never write a buy or sell list by
+   hand, and never tell the owner what to buy beyond what the script prints.
+
 ## Turnover (grok_style, claude_style, ww3, inverse_cramer)
 
 `pelosi_autopilot` is a copy of a published list, so the rules below about scores do not
