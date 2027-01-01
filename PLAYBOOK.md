@@ -136,7 +136,10 @@ Uses the same table, shortlist and reports as grok_style when both run together.
 1. `python research_data.py table ww3`, then
    `python research_data.py detail <all symbols in that table>`.
 2. Score each company 1–100 as the sum of four parts:
-   - 0–30: share of revenue from defense, space, cyber or government customers
+   - 0–30: share of revenue from defense, space, cyber or government customers: 30 times
+     the `defenseShare` column of the ww3 table, rounded. The figures are fixed numbers from
+     annual reports, kept in `research_data.py`. Where the column is empty the report gives
+     no figure: score that part from general knowledge and name the company under data gaps
    - 0–30: contract wins, backlog and guidance in the headlines
    - 0–20: financial strength (margins, cash flow, debt)
    - 0–20: valuation against growth
