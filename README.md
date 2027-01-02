@@ -61,6 +61,8 @@ never with deposits, so sleeves can be compared fairly.
    deposits and dividends from Alpaca, splits them, buys toward each sleeve's targets,
    and updates the ledger and the table above. Runs outside market hours, and runs
    after the day's work is done, do nothing. On most days there is nothing new.
+   Since January 2027 the owner places the orders by hand from the monthly buy and
+   sell list (`buy_list.py`), so these runs work on the paper account and trade nothing.
 2. **On the 1st of every month**, a scheduled Claude session does the research in
    `PLAYBOOK.md` and opens a pull request with new `targets/*.json` files and its
    reasoning. The run trades nothing, so the date does not matter to the market.
@@ -217,7 +219,8 @@ None of these will match the Autopilot portfolios they imitate.
 | `PLAYBOOK.md` | Instructions for the monthly Claude research run |
 | `research_data.py` | Free data pulls for the research run (Wikipedia, Yahoo) |
 | `targets/` | Current picks for the four research sleeves |
-| `research/` | One write-up per research run, plus `open-questions.md` (rules to revisit, with dates) |
+| `research/` | One write-up per research run, plus `open-questions.md` (rules to revisit, with dates) and `buy-log.csv` (what each monthly list said to buy and sell) |
+| `buy_list.py` | Prints the month's buy and sell list for placing orders by hand. No keys, no orders |
 | `ledger.json` | Who owns what. Written by the bot. |
 | `performance/history.csv` | One row per sleeve per run |
 | `.github/workflows/portfolio-run.yml` | The weekday schedule |

@@ -238,6 +238,8 @@ def pelosi_trades():
     trades = []
     for year in range(today().year - PELOSI_LOOKBACK_YEARS, today().year + 1):
         resp = session.get(f"{CLERK}/financial-pdfs/{year}FD.ZIP", timeout=60)
+        if resp.status_code == 404 and year == today().year:
+            continue                        # the Clerk has not posted this year's index yet
         resp.raise_for_status()
         with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
             root = ET.fromstring(zf.read(f"{year}FD.xml"))
