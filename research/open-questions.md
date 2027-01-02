@@ -137,6 +137,21 @@ moves, move the months with it.
 - **Now:** monthly, with a top-20 buffer.
 - **Look again:** February 2028, with a year of turnover figures.
 
+### 13. Should every current holding get a second-pass report?
+
+- **Now:** the playbook says to write reports for the 60 highest first-pass scores. The
+  January 2027 run also wrote reports for two current holdings outside those 60 (MA and
+  MCK); both then scored inside the 30 best and stayed. That run's first pass was a
+  written rubric applied to every row by script, then adjusted by hand.
+- **The alternative:** keep to the 60, so a holding outside them has no report and leaves
+  its sleeve.
+- **What decides it:** the turnover rule keeps a holding while its report is among the 30
+  best. The first pass is a coarse screen, so dropping a holding on it adds turnover the
+  rule was written to avoid.
+- **Evidence to gather:** each run, the holdings that fell outside the first-pass 60 and
+  where their reports then ranked.
+- **Look again:** February 2027.
+
 ## Before live trading (February 2027)
 
 ### 12. Parts of the pipeline not yet proven

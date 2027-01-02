@@ -30,6 +30,45 @@ WW3_UNIVERSE = [
     "PLTR", "RKLB", "PL", "BKSY", "AXON", "PANW", "CRWD", "FTNT", "ZS",
 ]
 
+# Share of revenue from government and defense customers, US and foreign, from each company's
+# latest annual report (Form 10-K), read on 2027-01-01. None means the report gives no such
+# figure. The second item says what the figure covers. Sources are in research/2027-01.md.
+# The ww3 table prints both, and PLAYBOOK.md scores the revenue-share part from them.
+WW3_DEFENSE_SHARE = {
+    "LMT": (0.996, "US government plus international sales; international includes some commercial"),
+    "RTX": (0.52, "US government, foreign military sales and foreign government direct sales"),
+    "NOC": (0.98, "US government plus international"),
+    "GD": (0.76, "US government plus non-US government"),
+    "LHX": (0.75, "US government only; foreign government direct sales not disclosed"),
+    "HII": (0.999, "federal, state and local government"),
+    "BA": (0.35, "US government only; foreign government direct sales not disclosed"),
+    "TXT": (0.27, "US government only; foreign government direct sales not disclosed"),
+    "HWM": (0.17, "defense aerospace end market"),
+    "TDG": (0.425, "defense market"),
+    "HEI": (0.33, "defense and space; includes commercial space"),
+    "CW": (0.58, "US and foreign government end use"),
+    "BWXT": (0.69, "US and other governments"),
+    "KTOS": (0.68, "US government only; foreign government sales not disclosed"),
+    "AVAV": (0.85, "US government only; foreign government direct sales not disclosed"),
+    "MRCY": (0.97, "US and foreign governments, mostly through prime contractors"),
+    "CRS": (None, "only a combined aerospace and defense figure (65%)"),
+    "TTMI": (None, "only a combined aerospace and defense figure (44%)"),
+    "ATI": (0.12, "defense end market"),
+    "LDOS": (0.87, "US government only; foreign government sales not disclosed"),
+    "BAH": (0.98, "US government"),
+    "CACI": (0.956, "US federal government only; foreign government sales not disclosed"),
+    "SAIC": (0.98, "US government"),
+    "PLTR": (0.54, "government segment, US and foreign"),
+    "RKLB": (0.47, "US government only; foreign government sales not disclosed"),
+    "PL": (0.82, "defense and intelligence plus civil government"),
+    "BKSY": (0.97, "US federal and international governments"),
+    "AXON": (None, "no government or defense figure in the report"),
+    "PANW": (None, "no government or defense figure in the report"),
+    "CRWD": (None, "no government or defense figure in the report"),
+    "FTNT": (None, "no government or defense figure in the report"),
+    "ZS": (None, "no government or defense figure in the report"),
+}
+
 # Compact row for the first-pass table.
 TABLE_FIELDS = [
     "sector", "marketCap", "currentPrice", "fiftyTwoWeekHigh", "fiftyTwoWeekLow",
@@ -86,12 +125,16 @@ def build_table(name):
     symbols = sp500_symbols() if name == "sp500" else WW3_UNIVERSE
     PACK_DIR.mkdir(exist_ok=True)
     path, failed = PACK_DIR / f"{name}_table.csv", []
+    extra = ["defenseShare", "defenseShareBasis"] if name == "ww3" else []
     with open(path, "w", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=["symbol"] + TABLE_FIELDS)
+        writer = csv.DictWriter(fh, fieldnames=["symbol"] + TABLE_FIELDS + extra)
         writer.writeheader()
         for i, symbol in enumerate(symbols):
             try:
                 row = fetch(symbol, TABLE_FIELDS)
+                if extra:
+                    share, basis = WW3_DEFENSE_SHARE.get(symbol, (None, "not in WW3_DEFENSE_SHARE"))
+                    row.update(defenseShare="" if share is None else share, defenseShareBasis=basis)
                 writer.writerow({k: short(v) for k, v in row.items()})
             except Exception as err:
                 failed.append(symbol)
